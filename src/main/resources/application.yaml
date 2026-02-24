@@ -1,0 +1,106 @@
+app:
+  name: "@project.artifactId@"
+  version: "@project.version@"
+  cors:
+    allowed-origins: "*"
+
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+  shutdown: graceful
+  servlet:
+    encoding:
+      enabled: true
+      charset: UTF-8
+
+spring:
+  profiles:
+    active: "${SPRING_PROFILES_ACTIVE:dev}"
+  application:
+    name: "@project.artifactId@"
+    
+  main:
+    allow-bean-definition-overriding: true
+
+  jackson:
+    default-property-inclusion: non-empty
+    date-format: com.fasterxml.jackson.databind.util.ISO8601DateFormat
+    deserialization:
+      fail-on-unknown-properties: false
+    locale: pt_BR
+    time-zone: America/Sao_Paulo
+
+  # H2 Embedded Database Configuration
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:./data/calculadora_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=Oracle
+    username: sa
+    password: 
+    hikari:
+      auto-commit: false
+      minimum-idle: 2
+      maximum-pool-size: 10
+
+  # H2 Console (for development)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    generate-ddl: false
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    properties:
+      hibernate:
+        show_sql: "${HIBERNATE_SHOW_SQL_ENABLED:false}"
+        format_sql: "${HIBERNATE_FORMAT_SQL_ENABLED:false}"
+        use_sql_comments: false
+        default_schema: CALCP
+    open-in-view: false
+
+  # Initialize database with schema and data
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      platform: h2
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    git:
+      mode: simple
+
+# Logging Configuration
+logging:
+  level:
+    root: info
+    org.freesus: info
+    org.hibernate.SQL: "${HIBERNATE_DEBUG:warn}"
+    org.springframework.web: info

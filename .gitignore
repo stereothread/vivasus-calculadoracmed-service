@@ -1,0 +1,9 @@
+target/
+.history/
+.vscode/
+AI-RULES.txt
+.doc/
+
+# Sistema
+.DS_Store
+*.trace.db

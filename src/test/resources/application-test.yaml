@@ -1,0 +1,46 @@
+# Test Configuration - Uses in-memory H2 database to avoid file locking issues
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=Oracle
+    username: sa
+    password: 
+    hikari:
+      auto-commit: false
+      minimum-idle: 1
+      maximum-pool-size: 5
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    generate-ddl: false
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+logging:
+  level:
+    org.freesus: INFO
+    org.springframework.web: INFO
+
+# Integration Test Configuration - ANVISA CMED API
+integration:
+  cmed:
+    api-url: ${CMED_API_URL:https://anvs-listacmed-service.[env].apps.anvisa.gov.br/v1/listascmed/recuperar-lista-cmed-completa}
+  auth:
+    token-url: ${AUTH_TOKEN_URL:https://acesso.[env].apps.anvisa.gov.br/auth/realms/anvisa/protocol/openid-connect/token}
+    client-id: ${AUTH_CLIENT_ID:clientId}
+    username: ${AUTH_USERNAME:auth_user}
+    password: ${AUTH_PASSWORD:auth_password}
+    grant-type: ${AUTH_GRANT_TYPE:password}
+  http:
+    timeout-seconds: ${HTTP_TIMEOUT_SECONDS:30}
